@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen font-sans">
+
+    <div class="bg-white p-6 rounded-2xl shadow-md w-72">
+        
+        <div id="display" class="bg-white text-right text-3xl p-4 mb-4 rounded-xl h-16 flex items-center justify-end overflow-x-auto tracking-wide text-gray-800">
+            0
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+            
+            <button onclick="clearDisplay()" class="col-span-1 bg-red-200 hover:bg-red-300 text-red-900 font-medium py-3 rounded-md transition duration-150">C</button>
+            <button onclick="toggleSign()" class="col-span-1 bg-blue-200 hover:bg-blue-300 text-blue-900 font-medium py-3 rounded-md transition duration-150">+/-</button>
+            <button onclick="setOperator('^')" class="col-span-1 bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 rounded-md transition duration-150">^</button>
+            <button onclick="setOperator('/')" class="col-span-1 bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 rounded-md transition duration-150">/</button>
+
+            <button onclick="appendNumber('7')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">7</button>
+            <button onclick="appendNumber('8')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">8</button>
+            <button onclick="appendNumber('9')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">9</button>
+            <button onclick="setOperator('*')" class="col-span-1 bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 rounded-md transition duration-150">*</button>
+
+            <button onclick="appendNumber('4')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">4</button>
+            <button onclick="appendNumber('5')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">5</button>
+            <button onclick="appendNumber('6')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">6</button>
+            <button onclick="setOperator('-')" class="col-span-1 bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 rounded-md transition duration-150">-</button>
+
+            <button onclick="appendNumber('1')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">1</button>
+            <button onclick="appendNumber('2')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">2</button>
+            <button onclick="appendNumber('3')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">3</button>
+            <button onclick="setOperator('+')" class="col-span-1 bg-orange-200 hover:bg-orange-300 text-orange-900 font-medium py-3 rounded-md transition duration-150">+</button>
+
+            <button onclick="appendNumber('0')" class="col-span-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">0</button>
+            <button onclick="appendNumber('.')" class="col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-3 rounded-md transition duration-150">.</button>
+            <button onclick="calculate()" class="col-span-1 bg-green-200 hover:bg-green-300 text-green-900 font-medium py-3 rounded-md transition duration-150">=</button>
+
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let previousInput = '';
+        let currentOperator = null;
+
+        const displayElement = document.getElementById('display');
+
+        function updateDisplay() {
+            let text = '';
+            if (previousInput !== '') {
+                text += previousInput;
+                if (currentOperator !== null) {
+                    text += currentOperator;
+                    if (currentInput !== '') {
+                        text += currentInput;
+                    }
+                }
+            } else {
+                text = currentInput === '' ? '0' : currentInput;
+            }
+            displayElement.innerText = text;
+        }
+
+        function appendNumber(number) {
+            if (number === '.' && currentInput.includes('.')) return;
+            
+            if (currentInput === '0' && number !== '.') {
+                currentInput = number;
+            } else {
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            currentOperator = null;
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            if (currentInput !== '' && currentInput !== '0') {
+                if (currentInput.startsWith('-')) {
+                    currentInput = currentInput.slice(1);
+                } else {
+                    currentInput = '-' + currentInput;
+                }
+                updateDisplay();
+            } else if (previousInput !== '' && currentOperator === null) {
+                if (previousInput.startsWith('-')) {
+                    previousInput = previousInput.slice(1);
+                } else {
+                    previousInput = '-' + previousInput;
+                }
+                updateDisplay();
+            }
+        }
+
+        function setOperator(operator) {
+            if (currentInput === '' && previousInput === '') return;
+            
+            if (previousInput !== '' && currentInput !== '') {
+                calculate();
+            }
+            
+            currentOperator = operator;
+            if (currentInput !== '') {
+                previousInput = currentInput;
+                currentInput = '';
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (currentOperator === null || currentInput === '' || previousInput === '') return;
+
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (currentOperator) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '-':
+                    result = prev - current;
+                    break;
+                case '*':
+                    result = prev * current;
+                    break;
+                case '/':
+                    result = current === 0 ? "Error" : prev / current;
+                    break;
+                case '^':
+                    result = Math.pow(prev, current);
+                    break;
+                default:
+                    return;
+            }
+
+            currentInput = '';
+            currentOperator = null;
+            previousInput = result.toString();
+            
+            if (result === "Error") {
+                previousInput = '';
+                currentInput = '0';
+                displayElement.innerText = "Error";
+                return;
+            }
+            
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
